@@ -27,8 +27,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #app.padOn canvas{height:calc(100% - var(--padH))}
 #padL,#padR{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 5px);display:none;z-index:2;
   touch-action:none;user-select:none;-webkit-user-select:none}
-#padL{left:6px}
-#padR{right:6px}
+#padL{left:12px}   /* v9：外緣離螢幕邊約 16px（含 #app 4px 邊框） */
+#padR{right:12px}
 #app.padOn #padL,#app.padOn #padR{display:block}
 .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
 .dp{width:44px;height:44px;border-radius:11px;border:2.5px solid var(--brand-text);background:var(--brand-accent);
@@ -39,6 +39,72 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .dp[data-d=left]{grid-column:1;grid-row:2}
 .dp[data-d=right]{grid-column:3;grid-row:2}
 .dp[data-d=down]{grid-column:2;grid-row:3}
+
+/* v9：兩組方向鍵中間的小廚師（沿用寶飽煲網頁小遊戲的 CSS 像素廚師 px-chef）＋對話框 */
+#chefZone{position:absolute;left:50%;bottom:env(safe-area-inset-bottom);transform:translateX(-50%);width:96px;height:142px;
+  display:none;z-index:2;pointer-events:none;align-items:flex-end;justify-content:center}
+#app.padOn #chefZone{display:flex}
+.chefScale{transform-origin:bottom center;transform:scale(var(--chefS,1.9));margin-bottom:8px}
+#chefZone .px-chef{position:relative;width:32px;height:48px;image-rendering:pixelated;
+  filter:drop-shadow(1px 0 0 #1a1a1a) drop-shadow(-1px 0 0 #1a1a1a) drop-shadow(0 1px 0 #1a1a1a) drop-shadow(0 -1px 0 #1a1a1a)}
+#chefZone .ch-shadow{position:absolute;left:4px;right:4px;bottom:0;height:5px;background:rgba(0,0,0,.25);border-radius:50%;z-index:0}
+#chefZone .ch-all{position:absolute;inset:0;transform-origin:bottom center}
+#chefZone .ch-hat{position:absolute;left:8px;top:12px;width:16px;height:5px;background:#fffef5;z-index:4;box-shadow:inset -2px 0 0 #d5d5d5,inset 2px 0 0 rgba(255,255,255,.8)}
+#chefZone .ch-hat::before{content:"";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:26px;height:14px;background:#fffef5;border-radius:50% 50% 28% 28% / 62% 62% 38% 38%;box-shadow:inset -3px -1px 0 #d5d5d5,inset 3px 3px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(0,0,0,.06)}
+#chefZone .ch-hat::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-2px;height:3px;background:#fffef5;box-shadow:inset -2px 0 0 #ccc}
+#chefZone .ch-head{position:absolute;left:7px;top:16px;width:18px;height:11px;background:#f0c49a;z-index:3;box-shadow:inset -3px 0 0 #d4a574,inset 2px 2px 0 rgba(255,255,255,.35)}
+#chefZone .ch-head::before,#chefZone .ch-head::after{content:"";position:absolute;top:3px;width:3px;height:3px;background:#1a1a1a}
+#chefZone .ch-head::before{left:3px}#chefZone .ch-head::after{right:3px}
+#chefZone .ch-mouth{position:absolute;left:7px;top:7px;width:4px;height:2px;background:#8a3b2a;border-radius:0 0 2px 2px}
+#chefZone .ch-body{position:absolute;left:6px;top:26px;width:20px;height:14px;z-index:2;background:#f5e6d3;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 2px 0 rgba(255,255,255,.35)}
+#chefZone .ch-apron{position:absolute;left:2px;right:2px;bottom:0;top:5px;z-index:1;background:#c0392b;box-shadow:inset -2px 0 0 rgba(0,0,0,.2),inset 2px 2px 0 rgba(255,255,255,.2)}
+#chefZone .ch-apron::before{content:"";position:absolute;left:50%;top:2px;transform:translateX(-50%);width:3px;height:3px;background:rgba(0,0,0,.25)}
+#chefZone .ch-arm{position:absolute;top:1px;width:6px;height:11px;background:#f0c49a;z-index:4;box-shadow:inset -2px 0 0 #d4a574;transform-origin:top center}
+#chefZone .ch-arm.L{left:-5px}
+#chefZone .ch-arm.R{right:-5px}
+#chefZone .ch-tool{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:3px;height:12px;background:#7f8c8d;box-shadow:inset -1px 0 0 #566}
+#chefZone .ch-tool::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:9px;height:5px;background:#95a5a6;box-shadow:inset -2px 0 0 #7f8c8d,inset 1px 1px 0 rgba(255,255,255,.3)}
+#chefZone .ch-legs{position:absolute;left:8px;bottom:4px;width:16px;height:8px;display:flex;justify-content:space-between;z-index:1}
+#chefZone .ch-legs i{display:block;width:5px;height:8px;background:#2c3e50;box-shadow:inset -2px 0 0 rgba(0,0,0,.35)}
+#chefZone .ch-tear{display:none;position:absolute;left:2px;top:5px;width:3px;height:4px;background:#5dade2;border-radius:50% 50% 50% 0;z-index:5}
+/* 待機：輕輕上下晃 */
+#chefZone .ch-all{animation:chefBob 1.4s ease-in-out infinite}
+@keyframes chefBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+/* 眨眼 */
+#chefZone.blink .ch-head::before,#chefZone.blink .ch-head::after{transform:scaleY(.25)}
+/* 左右張望 */
+#chefZone.lookL .ch-head::before,#chefZone.lookL .ch-head::after,#chefZone.lookL .ch-mouth{transform:translateX(-2px)}
+#chefZone.lookR .ch-head::before,#chefZone.lookR .ch-head::after,#chefZone.lookR .ch-mouth{transform:translateX(2px)}
+#chefZone.blink.lookL .ch-head::before,#chefZone.blink.lookL .ch-head::after,#chefZone.blink.lookR .ch-head::before,#chefZone.blink.lookR .ch-head::after{transform:translateX(0) scaleY(.25)}
+/* 講話：身體一點一點、嘴巴開合 */
+#chefZone.talk .ch-all{animation:chefTalk .36s ease-in-out infinite}
+@keyframes chefTalk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-2deg)}}
+#chefZone.talk .ch-mouth{animation:chefMouth .24s steps(2) infinite}
+@keyframes chefMouth{50%{height:4px;width:4px;border-radius:50%}}
+/* 吃到菜：開心跳一下＋揮鍋鏟 */
+#chefZone.happy .ch-all{animation:chefJump .7s ease-out 1}
+@keyframes chefJump{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-7px) scale(.96,1.06)}50%{transform:translateY(0) scale(1.05,.95)}70%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+#chefZone.happy .ch-arm.R{animation:chefWave .23s ease-in-out 3 alternate}
+@keyframes chefWave{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
+/* 可惜：歪頭、垂下鍋鏟、一滴汗 */
+#chefZone.sad .ch-all{animation:chefSad 1.2s ease-in-out 1}
+@keyframes chefSad{0%{transform:rotate(0)}30%{transform:rotate(7deg) translateY(1px)}70%{transform:rotate(6deg) translateY(1px)}100%{transform:rotate(0)}}
+#chefZone.sad .ch-arm.R{transform:rotate(25deg)}
+#chefZone.sad .ch-tear{display:block}
+/* 遊戲結束：垂頭、雙手攤下 */
+#chefZone.over .ch-all{animation:none;transform:translateY(1px)}
+#chefZone.over .ch-head,#chefZone.over .ch-hat{transform:translateY(2px)}
+#chefZone.over .ch-arm.L{transform:rotate(-35deg) translateY(2px)}
+#chefZone.over .ch-arm.R{transform:rotate(35deg) translateY(2px)}
+#chefZone.over .ch-head::before,#chefZone.over .ch-head::after{transform:scaleY(.5)}
+#chefSay{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%) scale(.6);transform-origin:bottom center;
+  display:none;z-index:6;pointer-events:none;background:#FFFDF6;border:2.5px solid var(--brand-text);border-radius:12px;
+  padding:4px 8px;font-size:13px;font-weight:bold;color:var(--brand-text);white-space:nowrap;box-shadow:2px 2px 0 rgba(142,58,32,.6);
+  opacity:0;transition:opacity .15s, transform .15s}
+#chefSay.on{display:block;opacity:1;transform:translateX(-50%) scale(1)}
+#chefSay::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--brand-text);border-bottom:0}
+#app.padOn #chefSay.on{display:block}
+@media (max-width:380px){ #chefZone{--chefS:1.6} #chefSay{font-size:12px} }
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));background:rgba(246,235,216,.94);overflow-y:auto;touch-action:pan-y}
 .screen.on{display:flex}
 .brand{height:34px;width:auto;margin-top:4px}
@@ -57,9 +123,15 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
 .hint{font-size:12px;color:var(--brand-text2);margin-top:8px;text-align:center;line-height:1.5}
 #hud{position:absolute;top:max(6px,env(safe-area-inset-top));left:0;right:0;display:none;justify-content:space-between;padding:0 10px;pointer-events:none;font-weight:bold;font-size:15px}
 #hud.on{display:flex}
+#muteBtn{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;z-index:3;
+  width:34px;height:30px;border-radius:8px;border:2px solid var(--brand-text);background:var(--brand-btn-text);font-size:16px;line-height:1;
+  align-items:center;justify-content:center;cursor:pointer;padding:0;touch-action:none;box-shadow:1px 1px 0 var(--brand-secondary)}
+#muteBtn.on{display:flex}
+#muteBtn.muted{background:#E3D6C0}
 #hud span{background:var(--brand-primary);color:var(--brand-btn-text);border:2px solid var(--brand-text);border-radius:8px;padding:3px 8px}
 #hud #hudScore,#hud #hudLen{background:var(--brand-accent);color:var(--brand-text)}   /* 分數用金色 */
 #hudDish{background:var(--brand-accent)!important;color:var(--brand-text)!important}
+#hudDish{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:3}  /* v9：菜名移到第二排，避開中間的喇叭鈕 */
 #hudDish:empty{visibility:hidden}
 #over .big{font-size:34px;color:var(--brand-primary);font-weight:900;margin-top:18%;text-shadow:2px 2px 0 var(--brand-bg2)}
 #over .stat{font-size:18px;margin:10px 0 4px;color:var(--brand-text)}
@@ -80,6 +152,9 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
   <div class="dp" data-d="right" role="button" aria-label="右">▶</div>
   <div class="dp" data-d="down" role="button" aria-label="下">▼</div>
 </div></div>
+<div id="chefZone" aria-hidden="true"><div class="chefScale"><div class="px-chef"><div class="ch-shadow"></div><div class="ch-all"><div class="ch-hat"></div><div class="ch-head"><i class="ch-mouth"></i><i class="ch-tear"></i></div><div class="ch-body"><div class="ch-apron"></div><div class="ch-arm L"></div><div class="ch-arm R"><span class="ch-tool"></span></div></div><div class="ch-legs"><i></i><i></i></div></div></div></div></div>
+<div id="chefSay"></div>
+<button id="muteBtn" type="button" aria-label="音效開關">🔊</button>
 <div id="hud"><span id="hudLen">長度 0</span><span id="hudDish"></span><span id="hudScore">吃到 0</span></div>
 
 <div id="start" class="screen on">
@@ -234,11 +309,13 @@ function step(){
   G.segs.unshift({x:nx,y:ny});
   if(G.grow>0) G.grow--; else G.segs.pop();
   G.walk++; G.steps++;
+  chefCheckNearMiss();
   for(var f=0;f<G.foods.length;f++){
     if(G.foods[f].x===nx&&G.foods[f].y===ny){
       var ate=G.foods[f];
       G.foods.splice(f,1);
       G.grow++; G.eaten++; G.eatAt=performance.now();
+      chefOnEat(ate.d); sfxEat();
       document.getElementById('hudDish').textContent=ate.d.e+' '+ate.d.n;
       clearTimeout(G.dishT); G.dishT=setTimeout(function(){document.getElementById('hudDish').textContent='';},1100);
       G.stepMs=Math.max(120,G.stepMs-3);
@@ -255,12 +332,14 @@ function gameOver(cause){
   G.walkFrozen=Math.sin(Math.PI*G.walk);
   document.querySelector('#over .big').textContent = G.overCause==='tail' ? '咬到尾巴啦！' : G.overCause==='belly' ? '撞到肚肚啦！' : '撞到牆了！';
   G.state='over'; G.overAt=performance.now();
+  chefOnOver(G.overCause); sfxOver();
   document.getElementById('overStat').textContent='吃到 '+G.eaten+' 道菜，身體長度 '+(G.segs.length+G.grow);
   setTimeout(function(){ if(G.state==='over') show('over'); },450);
 }
 function show(id){
   ['start','over'].forEach(function(s){ document.getElementById(s).classList.toggle('on', s===id); });
   document.getElementById('hud').classList.toggle('on', G.state==='play');
+  document.getElementById('muteBtn').classList.toggle('on', G.state==='play'||G.state==='over');
   var padOn=(G.state==='play'||G.state==='over');
   var app=document.getElementById('app');
   if(app.classList.contains('padOn')!==padOn){ app.classList.toggle('padOn',padOn); resize(); }
@@ -577,7 +656,7 @@ function drawTailSeam(c,x,y,u,flip,mc){
 function drawPetGame(){ drawDogSpriteGame(ctx); }
 function drawFood(c,f,now){
   var s=cell, cx=ox+(f.x+0.5)*s, cy=oy+(f.y+0.5)*s;
-  var t=Math.min(1,(now-f.t0)/450);
+  var t=Math.max(0,Math.min(1,(now-f.t0)/450));
   var drop=(1-t)*(1-t)*s*3.2;        // 從上方掉落
   var bounce=t<1?0:Math.sin(now/300+f.x)*s*0.03;
   c.globalAlpha=0.18*t; ell(c,cx,cy+s*0.42,s*0.36*t+s*0.05,s*0.1,0,BRAND.text); c.globalAlpha=1;
@@ -610,6 +689,7 @@ function drawField(){
 function frame(now){
   requestAnimationFrame(frame);
   var dt=now-(G.last||now); G.last=now;
+  chefTick(now);
   if(G.state==='play'){
     G.acc+=dt;
     var guard=0;
@@ -664,7 +744,181 @@ function renderSelect(){
   sel.pet=save;
   drawPreviewOn(document.getElementById('petPrev'));
 }
-function startGame(){ reset(); G.state='play'; show(null); document.getElementById('hud').classList.add('on'); document.getElementById('hudDish').textContent=''; }
+
+
+/* ===== v9：音效。吃到菜＝CC0 真實咀嚼錄音（OpenGameArt「7 Eating Crunches」），Web Audio 解碼播放，每次音高隨機 ±5% ===== */
+var SFX_EAT_B64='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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1jEegPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1jEegPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1jEegPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=';
+var SFX={ctx:null, eatBuf:null, muted:false, plays:{eat:0,miss:0,over:0}, unlocked:false};
+try{ SFX.muted = localStorage.getItem('tanchichai_muted')==='1'; }catch(e){}
+function sfxCtx(){
+  if(!SFX.ctx){
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    SFX.ctx=new AC();
+    try{
+      var bin=atob(SFX_EAT_B64), u8=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      var p=SFX.ctx.decodeAudioData(u8.buffer);
+      if(p&&p.then) p.then(function(buf){ SFX.eatBuf=buf; },function(){});
+    }catch(e){}
+  }
+  if(SFX.ctx.state==='suspended'){ try{ SFX.ctx.resume(); }catch(e){} }
+  return SFX.ctx;
+}
+function sfxUnlock(){ sfxCtx(); SFX.unlocked=true; }
+['touchend','pointerup','click','keydown'].forEach(function(ev){ window.addEventListener(ev, sfxUnlock, {passive:true, capture:true}); });
+function sfxEat(){
+  SFX.plays.eat++;
+  if(SFX.muted) return;
+  var c=sfxCtx(); if(!c||!SFX.eatBuf) return;
+  var src=c.createBufferSource(); src.buffer=SFX.eatBuf;
+  src.playbackRate.value=1+(Math.random()*0.1-0.05);
+  var g=c.createGain(); g.gain.value=0.55;
+  src.connect(g); g.connect(c.destination); src.start();
+}
+/* 很短、很小聲的提示音：可惜＝往下的兩個音，結束＝往下三個音 */
+function sfxTone(notes, kind){
+  SFX.plays[kind]++;
+  if(SFX.muted) return;
+  var c=sfxCtx(); if(!c) return;
+  var t=c.currentTime;
+  notes.forEach(function(n){
+    var o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.value=n[0];
+    g.gain.setValueAtTime(0.0001,t+n[1]);
+    g.gain.exponentialRampToValueAtTime(0.12,t+n[1]+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+n[2]);
+    o.connect(g); g.connect(c.destination); o.start(t+n[1]); o.stop(t+n[1]+n[2]+0.02);
+  });
+}
+function sfxMiss(){ sfxTone([[520,0,0.12],[392,0.11,0.18]],'miss'); }
+function sfxOver(){ sfxTone([[440,0,0.14],[349,0.13,0.14],[294,0.26,0.24]],'over'); }
+function muteRender(){
+  var b=document.getElementById('muteBtn');
+  b.textContent=SFX.muted?'🔇':'🔊';
+  b.classList.toggle('muted',SFX.muted);
+}
+(function(){
+  var b=document.getElementById('muteBtn');
+  function toggle(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
+    SFX.muted=!SFX.muted;
+    try{ localStorage.setItem('tanchichai_muted', SFX.muted?'1':'0'); }catch(err){}
+    muteRender();
+  }
+  b.addEventListener('pointerdown',function(e){ e.stopPropagation(); },{passive:true});
+  b.addEventListener('click',toggle);
+  muteRender();
+})();
+/* ===== v9：小廚師與對話 ===== */
+var CHEF_IDLE=['歡迎光臨寶飽煲！','柴柴加油喔！','今天想吃什麼呢？','慢慢來，不要急～','香噴噴的菜來囉！','肚子餓了嗎？','老闆說要吃飽飽！','小心不要撞牆喔','轉彎要看清楚唷','你是最棒的柴柴！','後面越來越長囉','來一份熱騰騰的！','廚師今天很有精神','吃飽才有力氣！','要不要挑戰更長？','聞到香味了沒？'];
+var CHEF_DISH={
+  ribs:['蜜汁排骨甜甜亮亮！','排骨滷得超入味！','蜜汁排骨香噴噴～'],
+  kungpao:['宮保雞丁香辣夠味！','雞丁嫩嫩的好好吃！','宮保雞丁超下飯！'],
+  beef:['紅燒牛腩燉得軟嫩！','牛腩入味又濃郁！','紅燒牛腩香氣十足！'],
+  noodle:['什錦湯麵料超多！','湯頭鮮甜暖呼呼！','什錦湯麵料好豐富！'],
+  shrimp:['蝦仁炒飯粒粒分明！','蝦仁好Q彈鮮甜！','炒飯香香的好好吃！']
+};
+var CHEF_MISS=['好可惜！','差一點點！','哎呀，錯過了！','就差那麼一點～'];
+var CHEF_LONG=['身體越來越長囉！','哇，變好長了！','長長的柴柴好可愛！'];
+var CHEF_WALL=['快靠近牆了，小心！','前面是牆唷！','注意，牆就在旁邊！'];
+var CHEF_OVER={wall:'沒關係，再試一次！', tail:'哎呀，下次小心點～', belly:'沒關係，再來一碗！'};
+var chef={nextIdle:0, hideAt:0, lastDish:{}, lastMiss:-1e9, lastLong:0, lastLen:4, nearWallSaid:false, blinkAt:0, lookAt:0, mood:'', moodUntil:0};
+var chefZone=document.getElementById('chefZone'), chefSayEl=document.getElementById('chefSay');
+function chefPick(arr, key){
+  if(arr.length===1) return arr[0];
+  var i=Math.floor(Math.random()*arr.length);
+  if(key){ if(i===chef.lastDish[key]) i=(i+1)%arr.length; chef.lastDish[key]=i; }
+  return arr[i];
+}
+function chefMood(cls, ms){
+  ['happy','sad','talk'].forEach(function(c){ chefZone.classList.remove(c); });
+  chef.mood=cls||'';
+  if(cls) chefZone.classList.add(cls);
+  chef.moodUntil=performance.now()+(ms||0);
+}
+function chefSay(text, mood, ms){
+  chefSayEl.textContent=text;
+  chefSayEl.classList.add('on');
+  chef.hideAt=performance.now()+(ms||2800);
+  chefMood(mood||'talk', ms||2800);
+}
+function chefOnEat(d){
+  var arr=CHEF_DISH[d.id]||['好吃好吃！'];
+  chefSay(chefPick(arr,d.id),'happy',2800);
+  chef.nextIdle=performance.now()+9000+Math.random()*5000;
+}
+function chefOnOver(cause){
+  chefZone.classList.remove('happy','sad','talk','lookL','lookR');
+  chefZone.classList.add('over');
+  chefSayEl.textContent=CHEF_OVER[cause]||'沒關係，再試一次！';
+  chefSayEl.classList.add('on');
+  chef.hideAt=performance.now()+60000;
+}
+function chefReset(){
+  var now=performance.now();
+  chefZone.classList.remove('over','happy','sad','talk');
+  chefSayEl.classList.remove('on');
+  chef.nextIdle=now+5000+Math.random()*3000;
+  chef.lastLen=G.segs.length; chef.nearWallSaid=false; chef.lastMiss=-1e9;
+}
+/* 可惜：上一步頭在某個食物的上下左右相鄰格，這一步離開而且沒吃到；同一食物只觸發一次，冷卻 4 秒 */
+function chefCheckNearMiss(){
+  var prev=G.headFrom, cur=G.segs[0]; if(!prev) return;
+  var now=performance.now();
+  for(var i=0;i<G.foods.length;i++){
+    var f=G.foods[i];
+    var wasAdj=Math.abs(prev.x-f.x)+Math.abs(prev.y-f.y)===1;
+    var nowAdj=Math.abs(cur.x-f.x)+Math.abs(cur.y-f.y)===1;
+    var ate=(cur.x===f.x&&cur.y===f.y);
+    if(wasAdj && !nowAdj && !ate && !f.missed){
+      f.missed=true;
+      if(now-chef.lastMiss>4000){
+        chef.lastMiss=now; sfxMiss();
+        chefSay(chefPick(CHEF_MISS),'sad',2600);
+        chef.nextIdle=now+9000+Math.random()*5000;
+      }
+      return;
+    }
+  }
+}
+function chefTick(now){
+  if(chef.hideAt && now>chef.hideAt){ chefSayEl.classList.remove('on'); chef.hideAt=0; }
+  if(chef.mood && now>chef.moodUntil){ chefMood('',0); }
+  var active=(G.state==='play');
+  // 眨眼、張望
+  if(now>chef.blinkAt){
+    chefZone.classList.add('blink');
+    setTimeout(function(){ chefZone.classList.remove('blink'); },140);
+    chef.blinkAt=now+2500+Math.random()*2500;
+  }
+  if(now>chef.lookAt){
+    var dir=Math.random()<0.5?'lookL':'lookR';
+    if(!chefZone.classList.contains('over')){
+      chefZone.classList.remove('lookL','lookR'); chefZone.classList.add(dir);
+      setTimeout(function(){ chefZone.classList.remove('lookL','lookR'); },900);
+    }
+    chef.lookAt=now+4000+Math.random()*4000;
+  }
+  if(!active) return;
+  // 長度變長
+  var len=G.segs.length+G.grow;
+  if(len>=chef.lastLen+4){
+    chef.lastLen=len;
+    if(now>chef.hideAt && Math.random()<0.7){ chefSay(chefPick(CHEF_LONG),'talk',2700); chef.nextIdle=now+9000+Math.random()*5000; return; }
+  }
+  // 接近牆
+  var h=G.segs[0], d=G.dir;
+  var ahead = d.x>0?COLS-1-h.x : d.x<0?h.x : d.y>0?ROWS-1-h.y : h.y;
+  if(ahead<=2){
+    if(!chef.nearWallSaid && now>chef.hideAt && Math.random()<0.6){ chef.nearWallSaid=true; chefSay(chefPick(CHEF_WALL),'talk',2600); chef.nextIdle=now+9000+Math.random()*5000; return; }
+  }else if(ahead>=4) chef.nearWallSaid=false;
+  // 平常隨機講
+  if(now>chef.nextIdle){
+    if(now>chef.hideAt) chefSay(chefPick(CHEF_IDLE),'talk',2800);
+    chef.nextIdle=now+8000+Math.random()*7000;
+  }
+}
+function startGame(){ reset(); chefReset(); G.state='play'; show(null); document.getElementById('hud').classList.add('on'); document.getElementById('hudDish').textContent=''; }
 function again(){ startGame(); }           // 保留上次選的寵物
 function reselect(){ G.state='menu'; renderSelect(); show('start'); }
 document.getElementById('btnStart').addEventListener('click',startGame);
@@ -673,7 +927,7 @@ document.getElementById('btnReselect').addEventListener('click',reselect);
 
 resize(); reset(); G.state='menu'; renderSelect(); show('start');
 requestAnimationFrame(frame);
-window.__G=G; window.__mouth=mouthOpen; window.__sel=sel; window.__start=startGame; window.__turn=turn;
+window.__G=G; window.__SFX=SFX; window.__mouth=mouthOpen; window.__sel=sel; window.__start=startGame; window.__turn=turn;
 })();
 </script>
 </body>
