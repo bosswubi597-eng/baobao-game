@@ -22,21 +22,21 @@
 html,body{height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg2);color:var(--brand-text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Helvetica Neue",sans-serif;touch-action:none;overscroll-behavior:none}
 #app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg);border-left:4px solid var(--brand-primary);border-right:4px solid var(--brand-primary)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-/* v6：棋盤下方十字方向鍵 */
-#app.padOn canvas{height:calc(100% - var(--padH,228px))}
-#pad{position:absolute;left:0;right:0;bottom:0;height:var(--padH,228px);display:none;align-items:center;justify-content:center;
-  padding-top:8px;padding-bottom:max(6px,env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
-#app.padOn #pad{display:flex}
-.dpad{display:grid;grid-template-columns:repeat(3,var(--btn,68px));grid-template-rows:repeat(3,var(--btn,68px));gap:4px}
-.dp{width:var(--btn,68px);height:var(--btn,68px);border-radius:16px;border:3px solid var(--brand-text);background:var(--brand-accent);
-  color:var(--brand-text);box-shadow:0 4px 0 var(--brand-secondary);display:flex;align-items:center;justify-content:center;
-  font-size:30px;line-height:1;font-weight:900;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
-.dp.press{transform:translateY(3px);box-shadow:0 1px 0 var(--brand-secondary);background:var(--brand-primary);color:var(--brand-btn-text)}
+/* v7：左下、右下各一組小十字方向鍵，半透明疊在棋盤兩角上（不再佔底部空間） */
+#padL,#padR{position:absolute;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 4px);display:none;z-index:2;
+  touch-action:none;user-select:none;-webkit-user-select:none}
+#padL{left:6px}
+#padR{right:6px}
+#app.padOn #padL,#app.padOn #padR{display:block}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
+.dp{width:44px;height:44px;border-radius:11px;border:2.5px solid rgba(58,36,22,.55);background:rgba(198,139,60,.55);
+  color:rgba(58,36,22,.8);box-shadow:0 3px 0 rgba(142,58,32,.5);display:flex;align-items:center;justify-content:center;
+  font-size:21px;line-height:1;font-weight:900;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+.dp.press{transform:translateY(2px);box-shadow:0 1px 0 var(--brand-secondary);background:var(--brand-primary);border-color:var(--brand-text);color:var(--brand-btn-text)}
 .dp[data-d=up]{grid-column:2;grid-row:1}
 .dp[data-d=left]{grid-column:1;grid-row:2}
 .dp[data-d=right]{grid-column:3;grid-row:2}
 .dp[data-d=down]{grid-column:2;grid-row:3}
-.dmid{grid-column:2;grid-row:2;border-radius:50%;background:var(--brand-bg2);border:3px dashed var(--brand-grid);margin:14px}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));background:rgba(246,235,216,.94);overflow-y:auto;touch-action:pan-y}
 .screen.on{display:flex}
 .brand{height:34px;width:auto;margin-top:4px}
@@ -66,10 +66,15 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
 <body>
 <div id="app">
 <canvas id="cv"></canvas>
-<div id="pad" aria-label="方向鍵"><div class="dpad">
+<div id="padL" class="pad" aria-label="方向鍵（左）"><div class="dpad">
   <div class="dp" data-d="up" role="button" aria-label="上">▲</div>
   <div class="dp" data-d="left" role="button" aria-label="左">◀</div>
-  <div class="dmid"></div>
+  <div class="dp" data-d="right" role="button" aria-label="右">▶</div>
+  <div class="dp" data-d="down" role="button" aria-label="下">▼</div>
+</div></div>
+<div id="padR" class="pad" aria-label="方向鍵（右）"><div class="dpad">
+  <div class="dp" data-d="up" role="button" aria-label="上">▲</div>
+  <div class="dp" data-d="left" role="button" aria-label="左">◀</div>
   <div class="dp" data-d="right" role="button" aria-label="右">▶</div>
   <div class="dp" data-d="down" role="button" aria-label="下">▼</div>
 </div></div>
@@ -83,7 +88,7 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
   <div class="step">選寵物</div>
   <div class="grid" id="petGrid"></div>
   <button class="go" id="btnStart">開始</button>
-  <div class="hint">手機：按下方方向鍵，或在棋盤上滑動改變方向<br>電腦：方向鍵 或 W A S D<br>撞到牆就結束</div>
+  <div class="hint">手機：按左下或右下的方向鍵，或在棋盤上滑動改變方向<br>電腦：方向鍵 或 W A S D<br>撞到牆就結束</div>
 </div>
 
 <div id="over" class="screen">
@@ -250,7 +255,7 @@ function show(id){
   document.getElementById('hud').classList.toggle('on', G.state==='play');
   var padOn=(G.state==='play'||G.state==='over');
   var app=document.getElementById('app');
-  if(app.classList.contains('padOn')!==padOn){ app.classList.toggle('padOn',padOn); resize(); }
+  app.classList.toggle('padOn',padOn);
 }
 
 /* ===== 方向控制 ===== */
@@ -303,14 +308,14 @@ window.addEventListener('mouseup',function(e){
 /* v6：十字方向鍵。pointerdown 立即觸發一次；按住不重複；不會被當成滑動，也不捲動／放大 */
 (function(){
   var DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-  var pad=document.getElementById('pad');
+  var pads=[document.getElementById('padL'),document.getElementById('padR')];
   var usePointer=!!window.PointerEvent;
   function press(btn){
     var d=DIR[btn.dataset.d]; if(!d) return;
     btn.classList.add('press');
     turn(d[0],d[1]);
   }
-  [].forEach.call(pad.querySelectorAll('.dp'),function(btn){
+  [].forEach.call(document.querySelectorAll('.pad .dp'),function(btn){
     if(usePointer){
       btn.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); press(btn); },{passive:false});
     }else{
@@ -323,8 +328,10 @@ window.addEventListener('mouseup',function(e){
     btn.addEventListener('click',function(e){ e.preventDefault(); });
     btn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
   });
-  ['touchstart','touchmove','touchend','pointerdown','pointermove'].forEach(function(ev){
-    pad.addEventListener(ev,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false});
+  pads.forEach(function(pad){
+    ['touchstart','touchmove','touchend','pointerdown','pointermove'].forEach(function(ev){
+      pad.addEventListener(ev,function(e){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); },{passive:false});
+    });
   });
 })();
 
