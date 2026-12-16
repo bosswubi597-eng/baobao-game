@@ -135,6 +135,26 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
 #hudDish:empty{visibility:hidden}
 #over .big{font-size:34px;color:var(--brand-primary);font-weight:900;margin-top:18%;text-shadow:2px 2px 0 var(--brand-bg2)}
 #over .stat{font-size:18px;margin:10px 0 4px;color:var(--brand-text)}
+/* v14：結束畫面「回寶飽煲小遊戲」下方，照寶飽煲首頁開始畫面放 線上點餐／電話／社群四顆（同樣式、同字型） */
+#over .home-cta{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;margin-top:16px;flex-shrink:0;font-family:"Courier New",Courier,monospace}
+#over .home-cta #overOrder{max-width:300px}
+#over .home-cta .link-row{display:flex;gap:6px;width:100%;max-width:300px;flex-shrink:0}
+#over .home-cta .soc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#1a1a1a;background:#fff;border:3px solid #1a1a1a;box-shadow:3px 3px 0 #1a1a1a;padding:7px 2px 5px;font-size:11px;font-weight:900;min-height:44px;line-height:1.1}
+#over .home-cta .soc svg{width:22px;height:22px;display:block}
+#over .home-cta .soc:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+#over .home-cta .tel-link{font-size:15px;font-weight:900;color:#1a1a1a;text-decoration:none;background:#fffef5;border:3px solid #1a1a1a;padding:7px 10px;box-shadow:3px 3px 0 #1a1a1a}
+#over{z-index:4;padding-bottom:calc(var(--padH) + 8px)}   /* 結束時底部方向鍵仍顯示：內容不進入方向鍵區 */
+#over .big{margin-top:6%}
+@media (max-height:700px){
+  #over .big{margin-top:3%;font-size:30px}
+  #over .stat{margin:6px 0 2px}
+  #over button.go{margin-top:8px}
+  #over button.alt{margin-top:7px}
+  #over .home-cta{margin-top:10px;gap:5px}
+  #over .home-cta #overOrder{font-size:17px!important;padding:10px 16px!important}
+  #over .home-cta .tel-link{padding:5px 10px;font-size:14px}
+  #over .home-cta .soc{padding:6px 2px 4px}
+}
 </style>
 </head>
 <body>
@@ -174,6 +194,24 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
   <button class="go" id="btnAgain">再玩一次</button>
   <button class="alt" id="btnReselect">重新選寵物</button>
   <button class="alt" id="btnHome">回寶飽煲小遊戲</button>
+  <div class="home-cta" id="overCta">
+  <a href="https://shop.ichefpos.com/store/NK4Ynqxr/ordering" target="_blank" rel="noopener" id="overOrder" style="display:block;box-sizing:border-box;width:100%;max-width:300px;text-align:center;margin-top:2px;background:#fff;color:#c0392b;border:4px solid #1a1a1a;padding:14px 20px;font-size:20px;font-weight:900;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a">🥡 線上點餐（iCHEF）</a>
+  <a class="tel-link" id="overTel" href="tel:0228313481">📞 02-2831-3481</a>
+    <div class="link-row" id="overLinks">
+    <a class="soc" href="https://www.facebook.com/share/1ESXmP2f16/" target="_blank" rel="noopener" aria-label="Facebook 臉書">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#1877f2" stroke="#1a1a1a" stroke-width="1.8"/><path d="M14.5 8.2h-1.3c-.5 0-.7.2-.7.7v1.3H14.5l-.2 2.1h-1.8V18h-2.3v-5.7H8.5v-2.1h1.7V8.7c0-1.7 1-2.7 2.7-2.7.7 0 1.4.1 1.6.1v2.1z" fill="#fff"/></svg><span>臉書</span>
+    </a>
+    <a class="soc" href="https://www.instagram.com/baobaobaoshilin" target="_blank" rel="noopener" aria-label="Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#e1306c" stroke="#1a1a1a" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1.15" fill="#fff"/></svg><span>IG</span>
+    </a>
+    <a class="soc" href="https://www.threads.com/@baobaobaoshilin" target="_blank" rel="noopener" aria-label="Threads">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.8"/><path d="M9.2 12.2c.2-2.4 1.6-3.7 3.6-3.8 2.2-.1 3.6 1.1 3.7 3.2.1 1.7-.5 3-1.6 3.8-1 .7-2.1.9-3.2.5 1.2 1.6 3.5 1.6 4.6.6l1.2 1.4c-1.9 1.8-5.3 1.8-7.1-.8-1.3-1.8-1.4-4.6-.2-6.5 1.2-1.8 3.3-2.6 5.3-2.2 2 .3 3.5 1.8 3.6 4 .1 2.4-1.1 4.3-3.2 5.1-2.1.8-4.2.2-5.3-1.6-.3-.5-.2-1 .3-1.3.5-.3 1-.2 1.3.3.6 1 1.7 1.3 2.8.8 1.2-.5 1.8-1.6 1.7-3.1 0-1.3-.8-2.2-2-2.3-1.2 0-2 .7-2.1 2.2-.1.8.1 1.4.6 1.7.5.3.7.9.4 1.3-.3.5-.9.7-1.5.4-1-.5-1.5-1.7-1.3-3.1z" fill="#fff"/></svg><span>Threads</span>
+    </a>
+    <a class="soc" href="https://www.google.com/maps/search/?api=1&query=寶飽煲小館+台北市士林區福壽街3號" target="_blank" rel="noopener" aria-label="Google 地圖">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#34a853" stroke="#1a1a1a" stroke-width="1.8"/><path d="M12 18s-5-4.2-5-7.2A5 5 0 0 1 12 6a5 5 0 0 1 5 4.8C17 13.8 12 18 12 18z" fill="#fff" stroke="#1a1a1a" stroke-width="1"/><circle cx="12" cy="10.6" r="1.6" fill="#34a853"/></svg><span>地圖</span>
+    </a>
+  </div>
+  </div>
 </div>
 </div>
 
