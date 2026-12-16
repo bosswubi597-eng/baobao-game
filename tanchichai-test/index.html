@@ -226,6 +226,7 @@ function resize(){
   ROWS=padOn?Math.max(8,Math.min(ROWS_MAX,Math.floor((H-hudH-bottomPad)/cell))):ROWS_MAX;
   ox=Math.floor((W-cell*COLS)/2);
   oy=hudH+Math.floor((H-hudH-bottomPad-cell*ROWS)/2);
+  if(typeof fitToBoard==='function') fitToBoard();
 }
 window.addEventListener('resize',resize);
 window.visualViewport&&visualViewport.addEventListener('resize',resize);
@@ -233,12 +234,33 @@ window.visualViewport&&visualViewport.addEventListener('resize',resize);
 /* ===== 遊戲狀態 ===== */
 var G={state:'menu', segs:[], dir:{x:1,y:0}, nextDir:{x:1,y:0}, grow:0, eaten:0, foods:[], acc:0, last:0, stepMs:210, overAt:0,
        headFrom:null, tailFrom:null, walk:0, eatAt:-1e9, steps:0};
+/* v12：棋盤列數改變（開始遊戲時底部出現按鍵區、Safari 網址列收合、旋轉）後，
+   把超出目前欄列範圍的食物重新生成在棋盤內，柴柴整隻平移回棋盤內 */
+function fitToBoard(){
+  if(typeof G==='undefined' || !G.segs || !G.segs.length || G.state==='menu') return;
+  var dx=0, dy=0, maxX=-1e9, maxY=-1e9, minX=1e9, minY=1e9;
+  G.segs.forEach(function(s){ maxX=Math.max(maxX,s.x); maxY=Math.max(maxY,s.y); minX=Math.min(minX,s.x); minY=Math.min(minY,s.y); });
+  if(maxX>COLS-1) dx=COLS-1-maxX; if(minX+dx<0) dx=-minX;
+  if(maxY>ROWS-1) dy=ROWS-1-maxY; if(minY+dy<0) dy=-minY;
+  if(dx||dy){
+    G.segs.forEach(function(s){ s.x+=dx; s.y+=dy; });
+    if(G.headFrom){ G.headFrom.x+=dx; G.headFrom.y+=dy; }
+    if(G.tailFrom){ G.tailFrom.x+=dx; G.tailFrom.y+=dy; }
+  }
+  var keep=[], lost=0;
+  G.foods.forEach(function(f){ if(f.x<0||f.y<0||f.x>=COLS||f.y>=ROWS) lost++; else keep.push(f); });
+  if(lost){
+    G.foods=keep;
+    for(var k=0;k<lost;k++) spawnFood();
+  }
+}
+
 function reset(){
   var cy=Math.floor(ROWS/2), x0=5;
-  // segs[0]=頭 … 最後=尾巴；起始：頭 + 2 中段 + 尾
-  G.segs=[{x:x0,y:cy},{x:x0-1,y:cy},{x:x0-2,y:cy},{x:x0-3,y:cy}];
+  // segs[0]=頭 … 最後=尾巴；v12：起始改成頭 + 1 中段 + 尾＝長度 3，外觀比例對齊概念圖 B（原本頭 + 2 中段 + 尾＝4）
+  G.segs=[{x:x0,y:cy},{x:x0-1,y:cy},{x:x0-2,y:cy}];
   G.dir={x:1,y:0}; G.nextDir={x:1,y:0}; G.grow=0; G.eaten=0; G.foods=[]; G.acc=0;
-  G.stepMs=210; G.queue=[]; G.walk=0; G.steps=0; G.eatAt=-1e9; G.headFrom={x:x0,y:cy}; G.tailFrom={x:x0-3,y:cy};
+  G.stepMs=210; G.queue=[]; G.walk=0; G.steps=0; G.eatAt=-1e9; G.headFrom={x:x0,y:cy}; G.tailFrom={x:x0-2,y:cy};
   spawnFood(); spawnFood();
   updateHud();
 }
@@ -302,7 +324,7 @@ function step(){
   var limit=G.segs.length-(G.grow>0?0:1);
   for(var i=0;i<limit;i++) if(G.segs[i].x===nx&&G.segs[i].y===ny){
     // 撞到的是尾巴那一段（尾巴圖案＋最後約 2 格身體）→ 咬到尾巴；其他中段 → 撞到肚肚
-    gameOver(i>=G.segs.length-3?'tail':'belly'); return;
+    gameOver((i>=G.segs.length-3 && !(G.segs.length<=3 && i===1))?'tail':'belly'); return;
   }
   G.headFrom={x:h.x,y:h.y};
   G.tailFrom={x:G.segs[G.segs.length-1].x,y:G.segs[G.segs.length-1].y};
@@ -918,7 +940,7 @@ function chefTick(now){
     chef.nextIdle=now+8000+Math.random()*7000;
   }
 }
-function startGame(){ reset(); chefReset(); G.state='play'; show(null); document.getElementById('hud').classList.add('on'); document.getElementById('hudDish').textContent=''; }
+function startGame(){ G.state='play'; show(null); resize(); reset(); chefReset(); document.getElementById('hud').classList.add('on'); document.getElementById('hudDish').textContent=''; }
 function again(){ startGame(); }           // 保留上次選的寵物
 function reselect(){ G.state='menu'; renderSelect(); show('start'); }
 document.getElementById('btnStart').addEventListener('click',startGame);
@@ -927,7 +949,7 @@ document.getElementById('btnReselect').addEventListener('click',reselect);
 
 resize(); reset(); G.state='menu'; renderSelect(); show('start');
 requestAnimationFrame(frame);
-window.__G=G; window.__SFX=SFX; window.__mouth=mouthOpen; window.__sel=sel; window.__start=startGame; window.__turn=turn;
+window.__G=G; window.__dims=function(){return {COLS:COLS,ROWS:ROWS,cell:cell};}; window.__SFX=SFX; window.__mouth=mouthOpen; window.__sel=sel; window.__start=startGame; window.__turn=turn;
 })();
 </script>
 </body>
