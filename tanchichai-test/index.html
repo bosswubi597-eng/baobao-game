@@ -22,6 +22,21 @@
 html,body{height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg2);color:var(--brand-text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Helvetica Neue",sans-serif;touch-action:none;overscroll-behavior:none}
 #app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg);border-left:4px solid var(--brand-primary);border-right:4px solid var(--brand-primary)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
+/* v6：棋盤下方十字方向鍵 */
+#app.padOn canvas{height:calc(100% - var(--padH,228px))}
+#pad{position:absolute;left:0;right:0;bottom:0;height:var(--padH,228px);display:none;align-items:center;justify-content:center;
+  padding-top:8px;padding-bottom:max(6px,env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#app.padOn #pad{display:flex}
+.dpad{display:grid;grid-template-columns:repeat(3,var(--btn,68px));grid-template-rows:repeat(3,var(--btn,68px));gap:4px}
+.dp{width:var(--btn,68px);height:var(--btn,68px);border-radius:16px;border:3px solid var(--brand-text);background:var(--brand-accent);
+  color:var(--brand-text);box-shadow:0 4px 0 var(--brand-secondary);display:flex;align-items:center;justify-content:center;
+  font-size:30px;line-height:1;font-weight:900;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+.dp.press{transform:translateY(3px);box-shadow:0 1px 0 var(--brand-secondary);background:var(--brand-primary);color:var(--brand-btn-text)}
+.dp[data-d=up]{grid-column:2;grid-row:1}
+.dp[data-d=left]{grid-column:1;grid-row:2}
+.dp[data-d=right]{grid-column:3;grid-row:2}
+.dp[data-d=down]{grid-column:2;grid-row:3}
+.dmid{grid-column:2;grid-row:2;border-radius:50%;background:var(--brand-bg2);border:3px dashed var(--brand-grid);margin:14px}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));background:rgba(246,235,216,.94);overflow-y:auto;touch-action:pan-y}
 .screen.on{display:flex}
 .brand{height:34px;width:auto;margin-top:4px}
@@ -51,6 +66,13 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
 <body>
 <div id="app">
 <canvas id="cv"></canvas>
+<div id="pad" aria-label="方向鍵"><div class="dpad">
+  <div class="dp" data-d="up" role="button" aria-label="上">▲</div>
+  <div class="dp" data-d="left" role="button" aria-label="左">◀</div>
+  <div class="dmid"></div>
+  <div class="dp" data-d="right" role="button" aria-label="右">▶</div>
+  <div class="dp" data-d="down" role="button" aria-label="下">▼</div>
+</div></div>
 <div id="hud"><span id="hudLen">長度 0</span><span id="hudDish"></span><span id="hudScore">吃到 0</span></div>
 
 <div id="start" class="screen on">
@@ -61,7 +83,7 @@ button.alt{margin-top:10px;font-size:16px;font-weight:bold;padding:7px 24px;bord
   <div class="step">選寵物</div>
   <div class="grid" id="petGrid"></div>
   <button class="go" id="btnStart">開始</button>
-  <div class="hint">手機：在畫面上滑動改變方向<br>電腦：方向鍵 或 W A S D<br>撞到牆就結束</div>
+  <div class="hint">手機：按下方方向鍵，或在棋盤上滑動改變方向<br>電腦：方向鍵 或 W A S D<br>撞到牆就結束</div>
 </div>
 
 <div id="over" class="screen">
@@ -128,7 +150,7 @@ function reset(){
   // segs[0]=頭 … 最後=尾巴；起始：頭 + 2 中段 + 尾
   G.segs=[{x:x0,y:cy},{x:x0-1,y:cy},{x:x0-2,y:cy},{x:x0-3,y:cy}];
   G.dir={x:1,y:0}; G.nextDir={x:1,y:0}; G.grow=0; G.eaten=0; G.foods=[]; G.acc=0;
-  G.stepMs=210; G.walk=0; G.steps=0; G.eatAt=-1e9; G.headFrom={x:x0,y:cy}; G.tailFrom={x:x0-3,y:cy};
+  G.stepMs=210; G.queue=[]; G.walk=0; G.steps=0; G.eatAt=-1e9; G.headFrom={x:x0,y:cy}; G.tailFrom={x:x0-3,y:cy};
   spawnFood(); spawnFood();
   updateHud();
 }
@@ -182,7 +204,9 @@ function updateHud(){
 }
 
 function step(){
+  if(G.queue && G.queue.length) G.queue.shift();
   G.dir=G.nextDir;
+  G.nextDir=(G.queue && G.queue.length)?G.queue[0]:G.dir;
   var h=G.segs[0];
   var nx=h.x+G.dir.x, ny=h.y+G.dir.y;
   if(nx<0||ny<0||nx>=COLS||ny>=ROWS){ gameOver('wall'); return; }
@@ -224,13 +248,24 @@ function gameOver(cause){
 function show(id){
   ['start','over'].forEach(function(s){ document.getElementById(s).classList.toggle('on', s===id); });
   document.getElementById('hud').classList.toggle('on', G.state==='play');
+  var padOn=(G.state==='play'||G.state==='over');
+  var app=document.getElementById('app');
+  if(app.classList.contains('padOn')!==padOn){ app.classList.toggle('padOn',padOn); resize(); }
 }
 
 /* ===== 方向控制 ===== */
+/* v6：方向佇列。快速連按會依序排入（最多 2 個），每次移動取出一個，不會吃掉輸入。
+   不能回頭：和「最後一個已排入的方向」（沒有排隊時就是目前方向）相反就不收。 */
+var QMAX=3;
 function turn(dx,dy){
   if(G.state!=='play') return;
-  if(dx===-G.dir.x && dy===-G.dir.y) return; // 不能直接回頭
-  G.nextDir={x:dx,y:dy};
+  if(!G.queue) G.queue=[];
+  var ref=G.queue.length?G.queue[G.queue.length-1]:G.dir;
+  if(dx===-ref.x && dy===-ref.y) return;      // 不能直接回頭
+  if(dx===ref.x && dy===ref.y) return;        // 同方向重複不排
+  if(G.queue.length>=QMAX) return;
+  G.queue.push({x:dx,y:dy});
+  G.nextDir=G.queue[0];
 }
 window.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
@@ -241,7 +276,11 @@ window.addEventListener('keydown',function(e){
   else if((k===' '||k==='enter') && G.state==='over'){ again(); }
 });
 var ts=null;
-cv.addEventListener('touchstart',function(e){ var t=e.changedTouches[0]; ts={x:t.clientX,y:t.clientY,done:false}; e.preventDefault(); },{passive:false});
+function onBoard(cx,cy){
+  var r=cv.getBoundingClientRect(), x=cx-r.left, y=cy-r.top, m=cell*0.5;
+  return x>=ox-m && x<=ox+COLS*cell+m && y>=oy-m && y<=oy+ROWS*cell+m;
+}
+cv.addEventListener('touchstart',function(e){ var t=e.changedTouches[0]; ts=onBoard(t.clientX,t.clientY)?{x:t.clientX,y:t.clientY,done:false}:null; e.preventDefault(); },{passive:false});
 cv.addEventListener('touchmove',function(e){
   e.preventDefault();
   if(!ts||ts.done) return;
@@ -254,12 +293,40 @@ cv.addEventListener('touchend',function(e){ e.preventDefault(); ts=null; },{pass
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 // 滑鼠拖曳也可（電腦測試用）
 var ms=null;
-cv.addEventListener('mousedown',function(e){ ms={x:e.clientX,y:e.clientY}; });
+cv.addEventListener('mousedown',function(e){ ms=onBoard(e.clientX,e.clientY)?{x:e.clientX,y:e.clientY}:null; });
 window.addEventListener('mouseup',function(e){
   if(!ms) return; var dx=e.clientX-ms.x, dy=e.clientY-ms.y; ms=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<24) return;
   if(Math.abs(dx)>Math.abs(dy)) turn(dx>0?1:-1,0); else turn(0,dy>0?1:-1);
 });
+
+/* v6：十字方向鍵。pointerdown 立即觸發一次；按住不重複；不會被當成滑動，也不捲動／放大 */
+(function(){
+  var DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  var pad=document.getElementById('pad');
+  var usePointer=!!window.PointerEvent;
+  function press(btn){
+    var d=DIR[btn.dataset.d]; if(!d) return;
+    btn.classList.add('press');
+    turn(d[0],d[1]);
+  }
+  [].forEach.call(pad.querySelectorAll('.dp'),function(btn){
+    if(usePointer){
+      btn.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); press(btn); },{passive:false});
+    }else{
+      btn.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); press(btn); },{passive:false});
+      btn.addEventListener('mousedown',function(e){ e.preventDefault(); press(btn); });
+    }
+    ['pointerup','pointercancel','pointerleave','touchend','touchcancel','mouseup','mouseleave'].forEach(function(ev){
+      btn.addEventListener(ev,function(){ btn.classList.remove('press'); });
+    });
+    btn.addEventListener('click',function(e){ e.preventDefault(); });
+    btn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  });
+  ['touchstart','touchmove','touchend','pointerdown','pointermove'].forEach(function(ev){
+    pad.addEventListener(ev,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false});
+  });
+})();
 
 /* ===== 繪圖工具 ===== */
 function circle(c,x,y,r,fill,stroke,lw){ c.beginPath(); c.arc(x,y,r,0,Math.PI*2); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke();} }
