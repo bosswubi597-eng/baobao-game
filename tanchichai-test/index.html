@@ -22,15 +22,17 @@
 html,body{height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg2);color:var(--brand-text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Helvetica Neue",sans-serif;touch-action:none;overscroll-behavior:none}
 #app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;background:var(--brand-bg);border-left:4px solid var(--brand-primary);border-right:4px solid var(--brand-primary)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-/* v7：左下、右下各一組小十字方向鍵，半透明疊在棋盤兩角上（不再佔底部空間） */
-#padL,#padR{position:absolute;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 4px);display:none;z-index:2;
+/* v8：底部留一條按鍵區（132 + 上下間距 + safe-area），左右各一組不透明十字鍵；棋盤往上縮（減少列數），寬度與格子大小不變 */
+:root{--padH:calc(142px + env(safe-area-inset-bottom))}
+#app.padOn canvas{height:calc(100% - var(--padH))}
+#padL,#padR{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 5px);display:none;z-index:2;
   touch-action:none;user-select:none;-webkit-user-select:none}
 #padL{left:6px}
 #padR{right:6px}
 #app.padOn #padL,#app.padOn #padR{display:block}
 .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
-.dp{width:44px;height:44px;border-radius:11px;border:2.5px solid rgba(58,36,22,.55);background:rgba(198,139,60,.55);
-  color:rgba(58,36,22,.8);box-shadow:0 3px 0 rgba(142,58,32,.5);display:flex;align-items:center;justify-content:center;
+.dp{width:44px;height:44px;border-radius:11px;border:2.5px solid var(--brand-text);background:var(--brand-accent);
+  color:var(--brand-text);box-shadow:0 3px 0 var(--brand-secondary);display:flex;align-items:center;justify-content:center;
   font-size:21px;line-height:1;font-weight:900;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
 .dp.press{transform:translateY(2px);box-shadow:0 1px 0 var(--brand-secondary);background:var(--brand-primary);border-color:var(--brand-text);color:var(--brand-btn-text)}
 .dp[data-d=up]{grid-column:2;grid-row:1}
@@ -133,14 +135,20 @@ function petColor(){ return sel.pet==='black'?'black':'yellow'; }   // 柴犬固
 /* ===== 畫面 ===== */
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 var W=0,H=0,DPR=1;
-var COLS=13, ROWS=26, cell=20, ox=0, oy=0;   // v3：手機直式場地加高
+function H0(){ return document.getElementById('app').clientHeight; }
+var COLS=13, ROWS=26, ROWS_MAX=26, cell=20, ox=0, oy=0;   // v3：手機直式場地加高
 function resize(){
   var r=cv.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,3);
   W=r.width; H=r.height;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   var hudH=40, bottomPad=8;
-  cell=Math.floor(Math.min((W-12)/COLS,(H-hudH-bottomPad)/ROWS));
+  var padOn=document.getElementById('app').classList.contains('padOn');
+  var padH=padOn?(H0()-H):0;
+  // 格子大小照「沒有按鍵區」時的算法，維持不變
+  cell=Math.floor(Math.min((W-12)/COLS,(H+padH-hudH-bottomPad)/ROWS_MAX));
+  // v8：遊戲中底部留給按鍵，棋盤只減少列數
+  ROWS=padOn?Math.max(8,Math.min(ROWS_MAX,Math.floor((H-hudH-bottomPad)/cell))):ROWS_MAX;
   ox=Math.floor((W-cell*COLS)/2);
   oy=hudH+Math.floor((H-hudH-bottomPad-cell*ROWS)/2);
 }
@@ -255,7 +263,7 @@ function show(id){
   document.getElementById('hud').classList.toggle('on', G.state==='play');
   var padOn=(G.state==='play'||G.state==='over');
   var app=document.getElementById('app');
-  app.classList.toggle('padOn',padOn);
+  if(app.classList.contains('padOn')!==padOn){ app.classList.toggle('padOn',padOn); resize(); }
 }
 
 /* ===== 方向控制 ===== */
