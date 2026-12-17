@@ -407,6 +407,8 @@ html.ios-tab .shop-vsign{font-size:18px;letter-spacing:1px;width:32px;padding:4p
 .tel-link{font-size:15px;font-weight:900;color:#1a1a1a;text-decoration:none;background:#fffef5;border:3px solid #1a1a1a;padding:7px 10px;box-shadow:3px 3px 0 #1a1a1a}
 #s-end .link-row{margin-top:8px;max-width:100%}
 #s-start .btn.big,#s-start #startOrder{max-width:300px}
+.start-pair{display:flex;gap:10px;width:100%;max-width:300px;flex-shrink:0}
+#s-start .start-pair .btn.big{flex:1 1 0;width:auto;min-width:0;max-width:none;white-space:nowrap;padding-left:6px;padding-right:6px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 @media (max-height:700px){
   #s-start .logo{display:none!important}
   #s-start .px-banner{padding:5px 8px}
@@ -473,8 +475,11 @@ html.ios-tab .plate-slot .ph .food .dish-art{width:28px;height:28px}
         <div class="diff-hint" id="diffHint">客人來得稍慢，比較有耐心</div>
       </div>
       <p class="hi" id="hiScore">最高分（平日）：0</p>
-      <button class="btn big" id="btnStart">開始營業</button>
-      <a href="https://shop.ichefpos.com/store/NK4Ynqxr/ordering" target="_blank" rel="noopener" id="startOrder" style="display:block;box-sizing:border-box;width:100%;max-width:300px;text-align:center;margin-top:2px;background:#fff;color:#c0392b;border:4px solid #1a1a1a;padding:14px 20px;font-size:20px;font-weight:900;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a">🥡 線上點餐（iCHEF）</a>
+      <div class="start-pair" id="startPair">
+        <button class="btn big" id="btnStart">開始營業</button>
+        <a class="btn big" id="btnShiba" href="./tanchichai/index.html" aria-label="貪吃柴柴 小遊戲">貪吃柴柴</a>
+      </div>
+      <a href="https://shop.ichefpos.com/store/NK4Ynqxr/ordering" target="_blank" rel="noopener" id="startOrder" style="display:block;box-sizing:border-box;width:100%;max-width:300px;text-align:center;margin-top:2px;background:#fff;color:#c0392b;border:4px solid #1a1a1a;padding:14px 20px;font-size:20px;font-weight:900;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a">🥡 線上訂餐（訂位）</a>
       <a class="tel-link" href="tel:0228313481">📞 02-2831-3481</a>
       <div class="link-row" id="startLinks">
         <a class="soc" href="https://www.facebook.com/share/1ESXmP2f16/" target="_blank" rel="noopener" aria-label="Facebook 臉書">
@@ -488,9 +493,6 @@ html.ios-tab .plate-slot .ph .food .dish-art{width:28px;height:28px}
         </a>
         <a class="soc" href="https://www.google.com/maps/search/?api=1&query=寶飽煲小館+台北市士林區福壽街3號" target="_blank" rel="noopener" aria-label="Google 地圖">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#34a853" stroke="#1a1a1a" stroke-width="1.8"/><path d="M12 18s-5-4.2-5-7.2A5 5 0 0 1 12 6a5 5 0 0 1 5 4.8C17 13.8 12 18 12 18z" fill="#fff" stroke="#1a1a1a" stroke-width="1"/><circle cx="12" cy="10.6" r="1.6" fill="#34a853"/></svg><span>地圖</span>
-        </a>
-        <a class="soc" href="./tanchichai/index.html" aria-label="貪吃柴柴 小遊戲">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#f2b233" stroke="#1a1a1a" stroke-width="1.8"/><path d="M6.5 10.5 5.2 5.2l4.3 2.6h5L18.8 5.2l-1.3 5.3c.6.8.9 1.7.9 2.6 0 3.2-2.9 5.4-6.4 5.4s-6.4-2.2-6.4-5.4c0-.9.3-1.8.9-2.6z" fill="#e8a23a" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.3 12.3c.6-1.6 2-2.4 3.7-2.4s3.1.8 3.7 2.4c.5 1.3-.1 2.7-1.3 3.4-1.3.8-3.5.8-4.8 0-1.2-.7-1.8-2.1-1.3-3.4z" fill="#fff4dc"/><circle cx="9.6" cy="12.4" r=".9" fill="#1a1a1a"/><circle cx="14.4" cy="12.4" r=".9" fill="#1a1a1a"/><ellipse cx="12" cy="14.4" rx="1.1" ry=".8" fill="#1a1a1a"/></svg><span>貪吃柴柴</span>
         </a>
       </div>
     </div>
